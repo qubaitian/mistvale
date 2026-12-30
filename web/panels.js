@@ -1,4 +1,5 @@
 import { HEROES, MODES, TEAMS, ITEMS, TALENTS, TYPES } from '../core/rules.js'
+import { DEFAULT_DAMAGE } from '../core/damage.js'
 import { icon, roleIcon, questIcon } from './icons.js'
 export const $ = (id) => document.getElementById(id)
 export const escapeText = (text) =>
@@ -34,6 +35,7 @@ export function help() {
     ['T', '装备与天赋'],
     ['Tab', '任务看板'],
     ['M', '阵营地图'],
+    ['B', '伤害面板'],
     ['滚轮', '缩放战场'],
     ['Esc', '菜单或返回'],
   ]
@@ -50,6 +52,7 @@ export function help() {
         .map(([i, type, text]) => `<div>${icon(i)}<b>${type}</b>${text}</div>`)
         .join('')}</div>
       <p>全队共享等级和已探索的地图。看板上可以求援或响应，如何会合由你决定。</p>
+      <p>按 B 或点右上角“伤害”查看每次命中。单人局可实时改值，联机局只读。</p>
       <p class="dim">触屏可拖动左侧摇杆移动，点技能施放。单人远征打开菜单会暂停，联机时对局继续。</p>
     </div>${primary('closeGuide', 'check', '明白了')}`,
     'howto'
@@ -108,7 +111,8 @@ export function changeHero(me) {
     'hero-dialog'
   )
 }
-export function growth(me, level, unlocked) {
+export function growth(me, level, unlocked, damage = DEFAULT_DAMAGE) {
+  const descriptions = { blade: `伤害提高 ${damage.blade}%`, brave: `承受伤害降低 ${damage.brave}%` }
   function row(data, attr, active, disabled) {
     return `<div class="pick-ups">${Object.entries(data)
       .map(
@@ -116,7 +120,7 @@ export function growth(me, level, unlocked) {
           id,
           [name, desc, i],
         ]) => `<button data-${attr}="${id}" class="${active === id ? 'chosen' : ''}" ${disabled || (id === 'charm' && !unlocked) ? 'disabled' : ''}>
-    ${icon(i)}<b>${name}</b><span>${id === 'charm' && !unlocked ? '完成首局解锁' : desc}</span></button>`
+    ${icon(i)}<b>${name}</b><span>${id === 'charm' && !unlocked ? '完成首局解锁' : (descriptions[id] ?? desc)}</span></button>`
       )
       .join('')}</div>`
   }
@@ -188,7 +192,7 @@ export function pause(online, code) {
   panel(
     online ? '远征菜单' : '远征暂停',
     `<p class="explain">${online ? '房间 ' + escapeText(code) + ' · 对局仍在继续' : '单人远征 · 已暂停'}</p>
-    <div class="stack">${primary('closePause', 'swords', '继续游戏')}${minor('guide', 'book', '玩法指南')}${minor('soundMenu', 'sound', '音效开关')}${minor('return', 'return', '退出本局')}</div>`,
+    <div class="stack">${primary('closePause', 'swords', '继续游戏')}${minor('damageMenu', 'sword', '伤害面板')}${minor('guide', 'book', '玩法指南')}${minor('soundMenu', 'sound', '音效开关')}${minor('return', 'return', '退出本局')}</div>`,
     'pause-panel'
   )
 }

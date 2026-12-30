@@ -6,6 +6,7 @@ import { HEROES, STEP, clamp } from '../core/rules.js'
 import { Match } from '../core/match.js'
 import { battlefield } from './battle.js'
 import { createHUD } from './hud.js'
+import { createDamagePanel, loadDamage } from './damage-panel.js'
 import { $, muster, panel, help, changeHero, growth, result, board, updateBoard, pause } from './panels.js'
 import { enableAudio, fx, soundEnabled, toggleSound } from './audio.js'
 const r = renderer($('world'))
@@ -97,8 +98,11 @@ function prepare() {
   viewport.select(pref.hero, pref.side)
   muster(pref)
 }
-function newGame(connection = null) {
-  const sim = connection ? null : new Match({ seed: Math.floor(Math.random() * 0x7fffffff), mode: pref.mode })
+function newGame(connection = null, seed) {
+  const sim = connection
+    ? null
+    : new Match({ seed: seed ?? Math.floor(Math.random() * 0x7fffffff), mode: pref.mode })
+  if (sim) loadDamage(sim.damage)
   const id = sim?.join(pref.side, pref.hero, '旅人')
   const frame = connection?.frame || sim.frame(id)
   const world = connection?.world || sim.world
@@ -116,6 +120,7 @@ function newGame(connection = null) {
     frame,
     me,
     hud,
+    damagePanel: createDamagePanel(sim?.damage, notice, stopMoving),
     acc: 0,
     elapsed: 0,
     connection,
@@ -126,7 +131,7 @@ function newGame(connection = null) {
     finished: false,
   }
   try {
-    localStorage.setItem('mistvale:hero', pref.hero)
+    if (seed === undefined) localStorage.setItem('mistvale:hero', pref.hero)
   } catch {}
   updatePrefs()
   connectStick()
@@ -160,7 +165,7 @@ function show(name) {
   }
   if (name === 'pause') pause(game.online, game.connection?.room || '')
   if (name === 'hero') changeHero(me)
-  if (name === 'gear') growth(me, frame.sides[me.side].level, unlocked)
+  if (name === 'gear') growth(me, frame.sides[me.side].level, unlocked, game.sim?.damage.values)
 }
 function back() {
   if (dialog === 'result') return
@@ -176,6 +181,7 @@ function back() {
     lobby()
     return
   }
+  if (game?.damagePanel.open) return game.damagePanel.show(false)
   if (game) show('pause')
 }
 function refresh() {
@@ -255,6 +261,7 @@ function tick(ms) {
     const { frame, me, hud } = game
     viewport.update(game.elapsed, dt, innerWidth, innerHeight, frame, me)
     hud.update(frame, me, viewport, game.online)
+    game.damagePanel.update(frame, me)
   }
   viewport.render(r)
 }
@@ -271,6 +278,11 @@ function keyboard(e) {
     return
   }
   if (!game || game.finished) return
+  if (key === 'b' && !dialog) {
+    e.preventDefault()
+    if (!e.repeat) game.damagePanel.show()
+    return
+  }
   if (['tab', 'h', 't', 'm', 'q', 'e', 'r', 'w', 'a', 's', 'd', ' '].includes(key)) e.preventDefault()
   if (e.repeat) return
   const action = { tab: 'board', h: 'hero', t: 'gear', m: 'map' }[key]
@@ -301,7 +313,7 @@ window.addEventListener('blur', () => {
 })
 document.addEventListener('pointermove', (e) => {
   if (!game) viewport?.pointer((2 * e.clientX) / innerWidth - 1)
-  else if (e.pointerType === 'mouse' && !dialog)
+  else if (e.pointerType === 'mouse' && !dialog && e.target === canvas)
     game.aim = { x: e.clientX, y: e.clientY, time: performance.now() }
 })
 canvas.addEventListener('contextmenu', (e) => e.preventDefault())
@@ -431,6 +443,13 @@ document.addEventListener('click', (e) => {
     case 'gear':
       show('gear')
       break
+    case 'damageToggle':
+      game.damagePanel.show()
+      break
+    case 'damageMenu':
+      hideDialog()
+      game.damagePanel.show(true)
+      break
     case 'hero-status':
     case 'hero':
       show('hero')
@@ -471,7 +490,13 @@ document.addEventListener('click', (e) => {
 })
 if (r) {
   lobby()
-  if (location.search.includes('online')) networkMenu()
+  const options = new URLSearchParams(location.search)
+  if (options.has('online')) networkMenu()
+  else if (options.has('damage')) {
+    pref.hero = 'gunner'
+    newGame(null, 2)
+    game.damagePanel.show(true)
+  }
   r.setAnimationLoop(tick)
 } else {
   panel(

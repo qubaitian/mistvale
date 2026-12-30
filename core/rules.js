@@ -1,9 +1,9 @@
+import { DEFAULT_DAMAGE } from './damage.js'
 export const HEROES = {
   warden: {
     name: '铁卫',
     role: '近战 · 保护',
     hp: 280,
-    damage: 19,
     speed: 5.2,
     range: 2.65,
     period: 0.75,
@@ -18,7 +18,6 @@ export const HEROES = {
     name: '巡林客',
     role: '远程 · 游猎',
     hp: 166,
-    damage: 14,
     speed: 6.9,
     range: 7.8,
     period: 0.63,
@@ -33,7 +32,6 @@ export const HEROES = {
     name: '火枪手',
     role: '远程 · 爆发',
     hp: 185,
-    damage: 33,
     speed: 4.65,
     range: 10,
     period: 1.27,
@@ -48,7 +46,6 @@ export const HEROES = {
     name: '祈星师',
     role: '远程 · 治疗',
     hp: 190,
-    damage: 17,
     speed: 5.5,
     range: 7.3,
     period: 0.92,
@@ -61,14 +58,14 @@ export const HEROES = {
   },
 }
 export const ITEMS = {
-  blade: ['精铁刃', '伤害提高 12%', 'blade'],
+  blade: ['精铁刃', `伤害提高 ${DEFAULT_DAMAGE.blade}%`, 'blade'],
   boots: ['行风靴', '移速提高 16%', 'boots'],
   mail: ['铜鳞甲', '生命上限提高 18%', 'mail'],
   charm: ['山灵符', '技能冷却缩短 10%', 'charm'],
 }
 export const TALENTS = {
   swift: ['灵巧', '普通攻击间隔缩短 20%', 'shot'],
-  brave: ['坚韧', '承受伤害降低 18%', 'ward'],
+  brave: ['坚韧', `承受伤害降低 ${DEFAULT_DAMAGE.brave}%`, 'ward'],
   tide: ['回响', '技能冷却缩短 20%', 'spark'],
 }
 export const TEAMS = ['苍松盟', '赤枫盟']

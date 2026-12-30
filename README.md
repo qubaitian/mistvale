@@ -24,6 +24,15 @@ npm start
 
 ![苍松盟的铁卫和队友护送矿车离开营地](docs/gameplay.png)
 
+### 实时查看和调整伤害
+
+进入战场后按 `B` 或点击右上角的“伤害”打开面板。  
+本机启动后，可以[直接用火枪手试伤害](http://127.0.0.1:4173/?damage)。  
+单人局可实时修改普攻、技能、怪物伤害及加成和减伤比例。  
+修改对本局双方生效，选择“保存到本机”可让后续单人局沿用。  
+联机局只读。  
+项目默认值在 [core/damage.json](core/damage.json)，计算公式在 [core/damage.js](core/damage.js)。  
+
 ### 局域网联机
 
 在同一可信局域网内，由房主在安装好依赖的项目目录运行以下命令。  
@@ -84,6 +93,13 @@ The current scenarios, scores, and time limits are for playtesting.
 - A **hero** is a character under one player's control.  
 - **PvE** is play against creatures and hazards controlled by the game.  
 - **PvP** is competition between players on opposing sides.  
+
+### Combat
+
+- **Base damage** is the amount of damage from one attack or skill before modifiers.  
+- **Calculated damage** is base damage after bonuses, reductions, and immunity.  
+- **Health lost** is the amount of health a hit actually removes.  
+- The **damage panel** is an in-game view of damage settings, previews, and the player's recent hits.  
 
 ### Quests and cooperation
 
@@ -231,6 +247,12 @@ Gathering timber or iron can give the whole faction a bonus.
 A few clear shapes can show the purpose of a building or the role of a hero.  
 Consistent proportions and lighting help scenery fit together across different maps.  
 Three.js provides 3D rendering and animation in the browser and saves us from building a WebGL renderer from scratch.  
+
+### Allow live damage changes in solo matches
+
+A solo player can try new damage values during combat.  
+In multiplayer the server keeps the same rules for everyone in the room.  
+Each hit retains its original calculation for comparison after an edit.  
 
 ### Keep the quest board simple
 

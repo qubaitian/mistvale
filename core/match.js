@@ -1,6 +1,7 @@
 import { HEROES, MODES, ITEMS, TALENTS, random, STEP, dist, levelHp } from './rules.js'
 import { createWorld, cell, move, COLS, ROWS, crossing } from './world.js'
 import { cast, strike, hostile, nearest } from './combat.js'
+import { Damage } from './damage.js'
 import { initQuests, objectives, processRequest, questView } from './quests.js'
 
 const roster = ['warden', 'ranger', 'gunner', 'warden', 'oracle', 'ranger', 'gunner']
@@ -36,6 +37,7 @@ export class Match {
     this.monsters = []
     this.nextId = 100
     this.log = []
+    this.damage = new Damage()
     this.effects = []
     this.eventId = 0
     this.sides = pair((s) => ({ xp: 0, level: 1, score: 0, size: config.size[s] }))
@@ -130,6 +132,7 @@ export class Match {
     const h = this.heroes[id]
     if (!h) return
     h.human = false
+    this.damage.forget(id)
     h.name = names[id]
     h.input = null
     for (const q of this.sites) {
@@ -410,7 +413,9 @@ export class Match {
       const { input, lock, i, ...publicHero } = h
       return publicHero
     })
-    const quests = this.sites.filter((q) => this.known[side].has(q.id)).map((q) => questView(q, side))
+    const quests = this.sites
+      .filter((q) => this.known[side].has(q.id))
+      .map((q) => questView(q, side, this.damage.values))
     return {
       time: this.time,
       duration: this.duration,
@@ -420,6 +425,7 @@ export class Match {
       end: this.end,
       sides: this.sides,
       you: id,
+      damage: this.damage.report(id, this.time),
       heroes,
       quests,
       monsters: this.monsters.filter((u) => u.hp > 0 && visible(u)),

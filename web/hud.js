@@ -13,7 +13,9 @@ export function createHUD(w) {
       <div class="score red"><b id="score1">0</b><span><small id="lv1"></small>${TEAMS[1]}${icon('flag')}</span></div>
     </div>
     <div class="mini-goal" id="mini-goal"></div>
-    <div class="tools">${opts('sound', 'sound', '音效')}${opts('full', 'full', '全屏')}${opts('pause', 'menu', '菜单 Esc')}</div>
+    <div class="tools">
+      <button id="damageToggle" title="伤害面板 B" aria-label="伤害面板" aria-expanded="false" aria-controls="damagePanel">${icon('sword')}<span>伤害</span><kbd>B</kbd></button>
+      ${opts('sound', 'sound', '音效')}${opts('full', 'full', '全屏')}${opts('pause', 'menu', '菜单 Esc')}</div>
     <div class="boardbox">
       <button id="quests">${icon('book')}<strong>任务看板</strong><span id="ask-dot"></span><kbd>Tab</kbd></button>
       <div id="tracked-task"></div>

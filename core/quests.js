@@ -1,9 +1,10 @@
 import { clamp, dist, STEP, TEAMS, POINTS } from './rules.js'
 import { isLand } from './world.js'
 
-export function questView(q, side) {
+export function questView(q, side, damage) {
   const { requests, homeX, homeZ, ...view } = q
   view.request = requests[side]
+  if (q.id === 'iron') view.clue = `控制期间，全队伤害提高 ${damage.iron}%。`
   if (q.side >= 0 && q.side !== side) {
     if (q.type === 'escort') view.clue = '拦截矿车。集结到矿车附近，压制护送队，让矿车停下并持续受损。'
     if (q.type === 'defend') view.clue = '牵制守军，让敌方来不及清除兽群。击杀这里的兽群会帮助敌方完成守卫。'

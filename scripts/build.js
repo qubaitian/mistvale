@@ -15,7 +15,8 @@ const font = (await readFile('assets/title.woff2')).toString('base64')
 const style = (
   (await read('web/style.css')) +
   (await read('web/play.css')) +
-  (await read('web/hud.css'))
+  (await read('web/hud.css')) +
+  (await read('web/damage.css'))
 ).replace('TITLE_FONT', 'data:font/woff2;base64,' + font)
 const notices = ['LICENSE', 'assets/OFL.txt', 'node_modules/three/LICENSE']
 const license = (await Promise.all(notices.map(read))).join('\n')

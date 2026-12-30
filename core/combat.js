@@ -1,5 +1,6 @@
 import { HEROES, dist, cooldown, clamp } from './rules.js'
 import { move } from './world.js'
+import { healingPower } from './damage.js'
 
 export function hostile(m, a, b) {
   if (a === b || b.hp <= 0) return false
@@ -21,14 +22,6 @@ export function nearest(m, a, range, units = m.units) {
   return best
 }
 
-function power(m, a) {
-  if (a.side < 0) return 1
-  return (
-    (1 + (m.sides[a.side].level - 1) * 0.075) *
-    (a.item === 'blade' ? 1.12 : 1) *
-    (m.sites[2]?.owner === a.side ? 1.1 : 1)
-  )
-}
 function heal(m, a, target, n) {
   if (target.hp <= 0) return
   const amt = Math.min(n, target.max - target.hp)
@@ -39,9 +32,10 @@ function heal(m, a, target, n) {
   }
 }
 
-export function hurt(m, a, b, n) {
-  if (b.hp <= 0 || b.grace > 0 || !hostile(m, a, b)) return
-  const value = n * power(m, a) * (b.shield > 0 ? 0.48 : 1) * (b.talent === 'brave' ? 0.82 : 1)
+function hurt(m, a, b, action = 'attack') {
+  if (!hostile(m, a, b)) return
+  const value = m.damage.hit(m, a, b, action)
+  if (value === 0) return
   b.hp = Math.max(0, b.hp - value)
   b.hurt = 0.13
   b.calm = 0
@@ -82,12 +76,12 @@ export function strike(m, a, b) {
   a.dz = (b.z - a.z) / (d || 1)
   if (a.kind === 'giant') {
     m.fx('quake', a, { r: 5.4, side: 2 })
-    for (const h of m.heroes) if (dist(h, a) < 5.4) hurt(m, a, h, 52)
+    for (const h of m.heroes) if (dist(h, a) < 5.4) hurt(m, a, h)
     return
   }
   if (hero?.range > 3) m.fx(a.hero, b, { sx: a.x, sz: a.z, side: a.side })
   else if (a.hero) m.fx('cut', a, { dx: a.dx, dz: a.dz, side: a.side })
-  hurt(m, a, b, hero?.damage ?? 12)
+  hurt(m, a, b)
 }
 
 function friendly(m, a, b) {
@@ -116,38 +110,39 @@ export function cast(m, h, slot, x, z) {
   h.grace = 0
   h.cool[slot] = cooldown(h, slot)
   const side = h.side
-  const aoe = (p, r, amount, kind) => {
+  const action = HEROES[h.hero].skills[slot][3]
+  const aoe = (p, r, kind) => {
     m.fx(kind, p, { side, r })
-    for (const b of m.units) if (dist(p, b) <= r) hurt(m, h, b, amount)
+    for (const b of m.units) if (dist(p, b) <= r) hurt(m, h, b, action)
   }
-  const dash = (len, amount) => {
+  const dash = (len) => {
     const start = { x: h.x, z: h.z }
     move(m.world, h, dx * len, dz * len)
     h.dash = 0.23
     m.fx('dash', h, { sx: start.x, sz: start.z, side })
-    if (amount)
+    if (action === 'charge')
       for (const u of m.units) {
         const a = u.x - start.x,
           b = u.z - start.z,
           t = clamp(a * dx + b * dz, 0, dist(start, h))
-        if (Math.hypot(a - t * dx, b - t * dz) < 1.65) hurt(m, h, u, amount)
+        if (Math.hypot(a - t * dx, b - t * dz) < 1.65) hurt(m, h, u, action)
       }
   }
   const restore = (amt, r, shield) => {
     m.fx('bloom', h, { side, r })
     for (const u of m.heroes)
       if (friendly(m, h, u) && dist(h, u) <= r) {
-        heal(m, h, u, amt * power(m, h))
+        heal(m, h, u, amt * healingPower(m, h))
         u.shield = Math.max(u.shield, shield)
       }
   }
   const focus = { x: h.x + dx * Math.min(d, 11), z: h.z + dz * Math.min(d, 11) }
-  switch (HEROES[h.hero].skills[slot][3]) {
+  switch (action) {
     case 'slash':
-      aoe(h, 4, 46, 'sweep')
+      aoe(h, 4, 'sweep')
       break
     case 'charge':
-      dash(5.6, 44)
+      dash(5.6)
       h.shield = 1.2
       break
     case 'ward':
@@ -181,22 +176,22 @@ export function cast(m, h, slot, x, z) {
             ? Math.hypot(vx, vz) < range && dot >= 0.71 * Math.hypot(vx, vz)
             : dot > 0 && dot < range && Math.abs(vx * dz - vz * dx) < 1.35
         )
-          hurt(m, h, u, isArrow ? 44 : 80)
+          hurt(m, h, u, action)
       }
       break
     }
     case 'blast':
-      aoe(h, 4, 48, 'quake')
+      aoe(h, 4, 'quake')
       dash(-3.5)
       break
     case 'bomb':
-      aoe(focus, 4.6, 109, 'quake')
+      aoe(focus, 4.6, 'quake')
       break
     case 'rain':
-      aoe(focus, 5.5, 82, 'rain')
+      aoe(focus, 5.5, 'rain')
       break
     case 'spark':
-      aoe(focus, 3.2, 40, 'star')
+      aoe(focus, 3.2, 'star')
       break
     case 'heal':
       restore(56, 6, 0)

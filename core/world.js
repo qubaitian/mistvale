@@ -68,7 +68,6 @@ export function createWorld(seed, mode = 'valley') {
       x: 15 + delta(3),
       z: z1 + delta(2),
       side: -1,
-      clue: '控制期间，全队伤害提高 10%。',
     },
     {
       id: 'mill',

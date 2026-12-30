@@ -1,0 +1,22 @@
+{
+  "warden.attack": 19,
+  "warden.slash": 46,
+  "warden.charge": 44,
+  "ranger.attack": 14,
+  "ranger.arrows": 44,
+  "ranger.rain": 82,
+  "gunner.attack": 33,
+  "gunner.shot": 80,
+  "gunner.blast": 48,
+  "gunner.bomb": 109,
+  "oracle.attack": 17,
+  "oracle.spark": 40,
+  "wolf.attack": 12,
+  "beast.attack": 12,
+  "giant.attack": 52,
+  "level": 7.5,
+  "blade": 12,
+  "iron": 10,
+  "shield": 52,
+  "brave": 18
+}
