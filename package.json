@@ -1,0 +1,25 @@
+{
+  "name": "mistvale",
+  "version": "0.1.0",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "node scripts/build.js",
+    "start": "npm run build && node server/start.js",
+    "test": "node --test test/*.test.js",
+    "test:browser": "npm run build && node scripts/browser-test.js",
+    "lan": "npm run build && node server/start.js --lan"
+  },
+  "dependencies": {
+    "three": "0.182.0",
+    "ws": "8.23.4"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "playwright": "1.66.1"
+  }
+}
